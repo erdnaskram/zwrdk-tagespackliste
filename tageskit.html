@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1C1B1A">
+<title>Tageskit</title>
+<style>
+html,body{margin:0;padding:0;background:#1C1B1A;}
+.app{ --bg:#1C1B1A; --surface:#242220; --surface2:#2C2A26; --border:#3B3831; --text:#EDE8E0; --muted:#948C7C;
+  --accent:#E8A33D; --accent-ink:#241A08; --success:#7FA372; --danger:#C1573F;
+  background:var(--bg); color:var(--text); min-height:100vh; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  padding-bottom:32px; }
+.app *{ box-sizing:border-box; }
+.eyebrow{ text-transform:uppercase; letter-spacing:.09em; font-size:.68rem; color:var(--muted); font-weight:700; }
+.header{ position:sticky; top:0; z-index:10; background:var(--bg); border-bottom:1px solid var(--border);
+  padding:14px 16px 12px; display:flex; align-items:center; justify-content:space-between; }
+.title{ font-size:1.05rem; font-weight:800; letter-spacing:.03em; text-transform:uppercase; }
+.iconbtn{ background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:8px;
+  padding:8px; display:flex; align-items:center; justify-content:center; font-size:16px; cursor:pointer; }
+.iconbtn:active{ transform:scale(.94); }
+.main{ padding:14px 16px 8px; max-width:560px; margin:0 auto; }
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; }
+.section-title{ font-weight:700; font-size:.95rem; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+.grid4{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.pick-btn{ background:var(--surface2); border:1.5px dashed var(--border); border-radius:10px; padding:12px 10px;
+  color:var(--text); font-weight:600; font-size:.88rem; text-align:left; display:flex; align-items:center; gap:8px; cursor:pointer; }
+.pick-btn.active{ border-style:solid; border-color:var(--accent); background:rgba(232,163,61,0.12); color:var(--accent); }
+.pick-btn:active{ transform:scale(.97); }
+.row{ display:flex; align-items:center; gap:10px; padding:9px 2px; border-bottom:1px solid var(--border); }
+.row:last-child{ border-bottom:none; }
+.check{ width:26px; height:26px; min-width:26px; border-radius:50%; border:2px solid var(--border); background:var(--surface2);
+  display:flex; align-items:center; justify-content:center; color:transparent; transition:transform .15s ease; cursor:pointer; font-size:13px; }
+.check.done{ background:var(--success); border-color:var(--success); color:#12200f; animation:stampPop .28s ease; }
+@keyframes stampPop{ 0%{transform:scale(.4) rotate(-15deg);} 60%{transform:scale(1.15) rotate(4deg);} 100%{transform:scale(1) rotate(0);} }
+.itemname{ flex:1; font-size:.92rem; }
+.itemname.done{ color:var(--muted); text-decoration:line-through; }
+.itembag{ font-size:.7rem; color:var(--muted); }
+.qty-badge{ font-size:.72rem; font-weight:800; color:var(--accent); background:rgba(232,163,61,0.14);
+  border:1px solid rgba(232,163,61,0.4); border-radius:6px; padding:1px 6px; margin-right:2px; white-space:nowrap; }
+.movebtns{ display:flex; flex-direction:column; gap:2px; }
+.mvbtn{ background:transparent; border:none; color:var(--muted); padding:1px; display:flex; cursor:pointer; font-size:14px; }
+.mvbtn:active{ color:var(--accent); }
+.mvbtn:disabled{ opacity:.3; }
+.bag-header{ display:flex; align-items:center; gap:8px; margin:14px 0 4px; }
+.bag-header:first-child{ margin-top:0; }
+.bag-pill{ background:var(--surface2); border:1px solid var(--border); border-radius:999px; padding:3px 10px;
+  font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+.sub-header{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:14px 0 4px; }
+.sub-header:first-child{ margin-top:0; }
+.progress-wrap{ background:var(--surface2); border-radius:999px; height:6px; overflow:hidden; }
+.progress-bar{ background:var(--accent); height:100%; transition:width .25s ease; }
+.btn{ background:var(--accent); color:var(--accent-ink); border:none; border-radius:10px; padding:10px 14px;
+  font-weight:700; font-size:.88rem; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; }
+.btn:active{ transform:scale(.97); }
+.btn.secondary{ background:var(--surface2); color:var(--text); border:1px solid var(--border); }
+.btn.ghost{ background:transparent; color:var(--muted); border:1px solid var(--border); }
+.btn.danger{ background:var(--danger); color:#2a0e08; }
+.btn.block{ width:100%; }
+.btn.small{ padding:6px 10px; font-size:.78rem; }
+.input{ background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:8px;
+  padding:8px 10px; font-size:.85rem; width:100%; font-family:inherit; }
+.input::placeholder{ color:var(--muted); }
+.addrow{ display:flex; gap:6px; margin-top:8px; }
+.empty{ color:var(--muted); font-size:.85rem; padding:10px 2px; }
+.toggle-line{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.switch{ width:40px; height:22px; border-radius:999px; background:var(--surface2); border:1px solid var(--border);
+  position:relative; padding:0; cursor:pointer; }
+.switch .knob{ width:16px; height:16px; border-radius:50%; background:var(--muted); position:absolute; top:2px; left:2px; transition:all .15s ease; }
+.switch.on{ background:rgba(232,163,61,0.25); border-color:var(--accent); }
+.switch.on .knob{ left:20px; background:var(--accent); }
+details.acc{ background:var(--surface2); border:1px solid var(--border); border-radius:10px; margin-bottom:8px; overflow:hidden; }
+details.acc summary{ padding:10px 12px; font-weight:700; font-size:.85rem; cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px; justify-content:space-between; }
+details.acc summary::-webkit-details-marker{ display:none; }
+details.acc .acc-body{ padding:4px 12px 12px; }
+.einsatz-tabs{ display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:12px; }
+.einsatz-tab{ flex:none; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:8px 12px;
+  font-size:.8rem; font-weight:700; color:var(--muted); white-space:nowrap; cursor:pointer; }
+.einsatz-tab.active{ background:rgba(232,163,61,0.15); border-color:var(--accent); color:var(--accent); }
+.einsatz-tab.addtab{ color:var(--accent); border-style:dashed; display:flex; align-items:center; }
+.seg-tabs{ display:flex; gap:6px; margin-bottom:14px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:4px; }
+.seg-tab{ flex:1; background:transparent; border:none; color:var(--muted); font-weight:700; font-size:.82rem; padding:8px 6px; border-radius:8px; cursor:pointer; }
+.seg-tab.active{ background:var(--accent); color:var(--accent-ink); }
+.name-row{ display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+.name-input{ background:transparent; border:none; border-bottom:1.5px dashed var(--border); color:var(--text);
+  font-weight:800; font-size:1.05rem; padding:4px 0; flex:1; min-width:0; font-family:inherit; }
+.name-input:focus{ outline:none; border-color:var(--accent); }
+.stepcard{ text-align:center; padding:26px 14px 20px; }
+.stepbag{ font-size:.75rem; color:var(--accent); text-transform:uppercase; letter-spacing:.08em; font-weight:800; margin-bottom:8px; }
+.stepname{ font-size:1.5rem; font-weight:800; margin-bottom:4px; line-height:1.25; }
+.stepqty{ font-size:.85rem; color:var(--muted); margin-bottom:18px; font-weight:700; }
+.stepnav{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:20px; }
+.circlebtn{ width:44px; height:44px; border-radius:50%; background:var(--surface2); border:1px solid var(--border);
+  color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:18px; }
+.circlebtn:disabled{ opacity:.35; }
+.bigcheck{ width:96px; height:96px; border-radius:50%; background:var(--accent); border:none; color:var(--accent-ink);
+  display:flex; align-items:center; justify-content:center; margin:0 auto 8px; cursor:pointer; font-size:36px; }
+.bigcheck:active{ transform:scale(.95); }
+.wchip{ display:flex; align-items:center; gap:6px; }
+.ov-row{ display:flex; align-items:center; gap:8px; padding:6px 0; }
+.wgrid{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.wcell{ display:flex; align-items:center; gap:4px; }
+.wcell .input{ width:52px; padding:6px 4px; text-align:center; }
+.app.light{ --bg:#F5F1EA; --surface:#FFFFFF; --surface2:#EFE7D8; --border:#DCD1BB; --text:#2A2620;
+  --muted:#8A8171; --accent:#C2790A; --accent-ink:#FFF8EE; --success:#3F7A45; --danger:#B23A24; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+"use strict";
+
+/* ---------- storage (localStorage: synchronous, tied to this browser/origin, no network involved) ---------- */
+function loadJSON(key, fallback){
+  try{ const raw = localStorage.getItem(key); if(raw==null) return fallback; return JSON.parse(raw); }
+  catch(e){ return fallback; }
+}
+function saveJSON(key, val){
+  try{ localStorage.setItem(key, JSON.stringify(val)); return true; }
+  catch(e){ console.error("storage failed", e); return false; }
+}
+
+/* ---------- data model ---------- */
+const WEATHER = [
+  { key: "normal", label: "Normal", icon: "☁️" },
+  { key: "heiss", label: "Heiß", icon: "☀️" },
+  { key: "kalt", label: "Kalt", icon: "❄️" },
+  { key: "regen", label: "Regen", icon: "🌧️" },
+];
+function uid(p){ return p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function qn(v){ const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : 1; }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+function mkPack(name,bag,qty){ return { id: uid("it"), name, bag: bag||"", qty: qty||1 }; }
+function newEinsatz(name){
+  return { id: uid("ein"), name, baseOverrides: {}, packBase: [], packWetter: {normal:[],heiss:[],kalt:[],regen:[]},
+    todoBase: [], todoWetter: {normal:[],heiss:[],kalt:[],regen:[]} };
+}
+function emptyBasis(){ return { items: [], wetterAddons: {normal:[],heiss:[],kalt:[],regen:[]} }; }
+function defaultTemplates(){ return { basis: emptyBasis(), einsaetze: ["Einsatz A","Einsatz B","Einsatz C","Einsatz D"].map(newEinsatz) }; }
+function normalizeTemplates(raw){
+  raw = raw || {};
+  let items, wetterAddons;
+  if(Array.isArray(raw.basis)){ items = raw.basis; wetterAddons = {normal:[],heiss:[],kalt:[],regen:[]}; }
+  else {
+    items = (raw.basis && raw.basis.items) || [];
+    const wa = (raw.basis && raw.basis.wetterAddons) || {};
+    wetterAddons = { normal: wa.normal||[], heiss: wa.heiss||[], kalt: wa.kalt||[], regen: wa.regen||[] };
+  }
+  items = items.map(it => ({...it, qty: it.qty ?? 1}));
+  Object.keys(wetterAddons).forEach(k => { wetterAddons[k] = wetterAddons[k].map(it => ({...it, qty: it.qty ?? 1})); });
+  const einsaetze = (raw.einsaetze||[]).map(e => ({
+    id: e.id || uid("ein"), name: e.name || "", baseOverrides: e.baseOverrides || {},
+    packBase: (e.packBase||[]).map(it => ({...it, qty: it.qty ?? 1})),
+    packWetter: {
+      normal: ((e.packWetter&&e.packWetter.normal)||[]).map(it => ({...it, qty: it.qty ?? 1})),
+      heiss: ((e.packWetter&&e.packWetter.heiss)||[]).map(it => ({...it, qty: it.qty ?? 1})),
+      kalt: ((e.packWetter&&e.packWetter.kalt)||[]).map(it => ({...it, qty: it.qty ?? 1})),
+      regen: ((e.packWetter&&e.packWetter.regen)||[]).map(it => ({...it, qty: it.qty ?? 1})),
+    },
+    todoBase: e.todoBase || [],
+    todoWetter: {
+      normal: (e.todoWetter&&e.todoWetter.normal)||[], heiss: (e.todoWetter&&e.todoWetter.heiss)||[],
+      kalt: (e.todoWetter&&e.todoWetter.kalt)||[], regen: (e.todoWetter&&e.todoWetter.regen)||[],
+    },
+  }));
+  return { basis: {items, wetterAddons}, einsaetze };
+}
+function resolveBaseItems(einsatz, wetterKey, basis){
+  if(!einsatz) return [];
+  const pool = [...basis.items, ...(wetterKey ? (basis.wetterAddons[wetterKey]||[]) : [])];
+  return pool.map(b => {
+    const ov = (einsatz.baseOverrides && einsatz.baseOverrides[b.id]) || {};
+    if(ov.excluded) return null;
+    let qty = (ov.qty!=null && ov.qty!=="") ? ov.qty : b.qty;
+    if(wetterKey && ov.wetterQty && ov.wetterQty[wetterKey]!=null && ov.wetterQty[wetterKey]!=="") qty = ov.wetterQty[wetterKey];
+    return { id: b.id, name: b.name, bag: b.bag, qty: qn(qty) };
+  }).filter(Boolean);
+}
+function initDay(date){
+  return { date, einsatzId: null, wetter: null, packedIds: [], todoDoneIds: [], todoOrder: {}, subOrder: [], extraPack: [], extraTodos: [] };
+}
+function buildSeedTemplates(){
+  const basis = {
+    items: [
+      mkPack("Mikrofaser Handtuch groß","Drybag",2), mkPack("Mikrofaser Handtuch klein","Drybag",1), mkPack("Normales Handtuch","Drybag",1),
+      mkPack("Badehose Rot","Wechselklamotten",1), mkPack("T-Shirt","Wechselklamotten",1), mkPack("Rash Guard","Wechselklamotten",1),
+      mkPack("Wasser 3L","",1),
+      mkPack("Kaugummi","Rucksacktasche",1), mkPack("Tabletten","Rucksacktasche",1), mkPack("Traubenzucker","Rucksacktasche",1),
+      mkPack("Taschentücher","Rucksacktasche",1), mkPack("Geldbeutel","Rucksacktasche",1),
+      mkPack("Sonnencreme LF50","Kramtasche (Pax Blau)",1), mkPack("Paracord","Kramtasche (Pax Blau)",1),
+      mkPack("Tampen","Kramtasche (Pax Blau)",1), mkPack("Powerbank","Kramtasche (Pax Blau)",1),
+      mkPack("Wasserdichte Hülle Handy","",1), mkPack("Brötchen","",2), mkPack("Apfel","",1),
+      mkPack("Badeschlappen","",1), mkPack("Drybag (entsprechend Anforderung)","",1),
+    ],
+    wetterAddons: {
+      normal: [],
+      heiss: [mkPack("Kurze Hose","Wechselklamotten",1)],
+      kalt: [mkPack("Lange Hose","Wechselklamotten",1), mkPack("Pulli","",1)],
+      regen: [mkPack("Wetterjacke","",1)],
+    },
+  };
+  const turm = newEinsatz("Turm");
+  turm.packBase = [mkPack("Musikbox","",1), mkPack("ABC Ausrüstung","",1), mkPack("Barfußschuhe","",1)];
+  const hw = newEinsatz("HW");
+  hw.packBase = [mkPack("Musikbox","",1), mkPack("Pax Mappe","",1), mkPack("Laptop","Pax Mappe",1)];
+  const boot = newEinsatz("Boot");
+  boot.packBase = [mkPack("Musikbox","",1), mkPack("Dinghy Top","",1), mkPack("Neoprenschuhe","",1), mkPack("Bootbrille","",1), mkPack("Minigürteltasche","Drybag",1)];
+  boot.packWetter.regen = [mkPack("Wetterhose","",1)];
+  boot.packWetter.kalt = [mkPack("Shorty","",1)];
+  const irb = newEinsatz("IRB");
+  irb.packBase = [mkPack("Dinghy Top","",1), mkPack("Bootbrille","",1), mkPack("Neoprenschuhe","",1), mkPack("Minigürteltasche","Drybag",1)];
+  irb.packWetter.kalt = [mkPack("Shorty","",1)];
+  return { basis, einsaetze: [turm, hw, boot, irb] };
+}
+
+/* ---------- app state (loaded synchronously from localStorage — no network, no race conditions) ---------- */
+let templates = normalizeTemplates(loadJSON("tageskit_vorlagen", null) || defaultTemplates());
+const TODAY = todayStr();
+let day = loadJSON("tageskit_tag_" + TODAY, null) || initDay(TODAY);
+let theme = (loadJSON("tageskit_theme", {theme:"dark"}) || {theme:"dark"}).theme || "dark";
+let view = "heute";
+let grouped = true;
+let vorlagenTab = "einsaetze";
+let vorlagenActiveId = templates.einsaetze[0] ? templates.einsaetze[0].id : null;
+let confirmDeleteEinsatz = false;
+let importConfirm = false;
+let packIdx = 0;
+let lastAddAt = 0;
+
+function persistTemplates(){ saveJSON("tageskit_vorlagen", templates); }
+function persistDay(){ saveJSON("tageskit_tag_" + day.date, day); }
+function persistTheme(){ saveJSON("tageskit_theme", {theme}); }
+function guardAdd(){ const now = Date.now(); if(now - lastAddAt < 400) return false; lastAddAt = now; return true; }
+
+/* ---------- derived data ---------- */
+function computeEinsatz(){ return templates.einsaetze.find(e => e.id === day.einsatzId) || null; }
+function computeVorlagenEinsatz(){ return templates.einsaetze.find(e => e.id === vorlagenActiveId) || null; }
+function computePackItems(){
+  const einsatz = computeEinsatz(); if(!einsatz) return [];
+  return [...resolveBaseItems(einsatz, day.wetter, templates.basis), ...(einsatz.packBase||[]),
+    ...(day.wetter ? (einsatz.packWetter[day.wetter]||[]) : []), ...(day.extraPack||[])];
+}
+function computeTodoItems(){
+  const einsatz = computeEinsatz(); if(!einsatz) return [];
+  return [...(einsatz.todoBase||[]), ...(day.wetter ? (einsatz.todoWetter[day.wetter]||[]) : []), ...(day.extraTodos||[])];
+}
+function bagGroups(packItems){
+  const map = new Map();
+  packItems.forEach(it => { const key = (it.bag && it.bag.trim()) ? it.bag.trim() : "Ohne Tasche";
+    if(!map.has(key)) map.set(key, []); map.get(key).push(it); });
+  return Array.from(map.entries());
+}
+function subDisplayOrder(todoItems){
+  const subs = Array.from(new Set(todoItems.map(it => (it.sub && it.sub.trim()) || "Sonstiges")));
+  const known = (day.subOrder||[]).filter(s => subs.includes(s));
+  const rest = subs.filter(s => !known.includes(s));
+  return [...known, ...rest];
+}
+function itemDisplayOrder(todoItems, sub){
+  const ids = todoItems.filter(it => ((it.sub && it.sub.trim()) || "Sonstiges") === sub).map(it => it.id);
+  const known = (day.todoOrder[sub]||[]).filter(id => ids.includes(id));
+  const rest = ids.filter(id => !known.includes(id));
+  return [...known, ...rest];
+}
+function isExtraPack(id){ return day.extraPack.some(it => it.id === id); }
+function isExtraTodo(id){ return day.extraTodos.some(it => it.id === id); }
+function getOverride(itemId){ const e = computeVorlagenEinsatz(); return (e && e.baseOverrides[itemId]) || {}; }
+
+/* ---------- actions ---------- */
+function selectEinsatz(id){ day.einsatzId = id; persistDay(); render(); }
+function selectWetter(key){ day.wetter = key; persistDay(); render(); }
+function resetDay(){ day = initDay(day.date); persistDay(); render(); }
+function togglePacked(id){ const i = day.packedIds.indexOf(id); if(i>=0) day.packedIds.splice(i,1); else day.packedIds.push(id); persistDay(); render(); }
+function toggleBagAll(items){
+  const ids = items.map(it => it.id);
+  const allDone = ids.every(id => day.packedIds.includes(id));
+  day.packedIds = allDone ? day.packedIds.filter(id => !ids.includes(id)) : Array.from(new Set([...day.packedIds, ...ids]));
+  persistDay(); render();
+}
+function removeExtraPack(id){ day.extraPack = day.extraPack.filter(it => it.id !== id); day.packedIds = day.packedIds.filter(x => x !== id); persistDay(); render(); }
+function addExtraPack(name,bag,qty){ if(!guardAdd()) return; if(!name || !name.trim()) return; day.extraPack.push(mkPack(name.trim(), bag?bag.trim():"", qn(qty||1))); persistDay(); render(); }
+function toggleTodo(id){ const i = day.todoDoneIds.indexOf(id); if(i>=0) day.todoDoneIds.splice(i,1); else day.todoDoneIds.push(id); persistDay(); render(); }
+function toggleSubAll(sub){
+  const ids = itemDisplayOrder(computeTodoItems(), sub);
+  const allDone = ids.length>0 && ids.every(id => day.todoDoneIds.includes(id));
+  day.todoDoneIds = allDone ? day.todoDoneIds.filter(id => !ids.includes(id)) : Array.from(new Set([...day.todoDoneIds, ...ids]));
+  persistDay(); render();
+}
+function moveTodo(sub,id,dir){
+  const order = itemDisplayOrder(computeTodoItems(), sub);
+  const i = order.indexOf(id), j = i+dir; if(j<0||j>=order.length) return;
+  [order[i],order[j]] = [order[j],order[i]];
+  day.todoOrder[sub] = order; persistDay(); render();
+}
+function moveSub(sub,dir){
+  const order = subDisplayOrder(computeTodoItems());
+  const i = order.indexOf(sub), j = i+dir; if(j<0||j>=order.length) return;
+  [order[i],order[j]] = [order[j],order[i]];
+  day.subOrder = order; persistDay(); render();
+}
+function removeExtraTodo(id){ day.extraTodos = day.extraTodos.filter(it => it.id !== id); day.todoDoneIds = day.todoDoneIds.filter(x => x !== id); persistDay(); render(); }
+function addExtraTodo(text,sub){ if(!guardAdd()) return; if(!text || !text.trim()) return; day.extraTodos.push({id:uid("it"), text:text.trim(), sub: sub?sub.trim():""}); persistDay(); render(); }
+
+function startPackmodus(){ view="pack"; packIdx=0; render(); }
+function packFlatList(){ return computePackItems().filter(it => !day.packedIds.includes(it.id)); }
+function packMark(id){ if(!day.packedIds.includes(id)){ day.packedIds.push(id); persistDay(); } render(); }
+
+function toggleTheme(){ theme = theme==="light" ? "dark" : "light"; persistTheme(); render(); }
+
+function addEinsatz(){ const e = newEinsatz("Neuer Einsatz"); templates.einsaetze.push(e); vorlagenActiveId = e.id; persistTemplates(); render(); }
+function removeEinsatzConfirmed(){
+  const e = computeVorlagenEinsatz(); if(!e) return;
+  templates.einsaetze = templates.einsaetze.filter(x => x.id !== e.id);
+  vorlagenActiveId = templates.einsaetze[0] ? templates.einsaetze[0].id : null;
+  confirmDeleteEinsatz = false; persistTemplates(); render();
+}
+function updateEinsatzField(id,field,value){ const e = templates.einsaetze.find(x => x.id===id); if(!e) return; e[field]=value; persistTemplates(); render(); }
+
+function addPackItem(scope,w,name,bag,qty){
+  if(!guardAdd()) return;
+  if(!name || !name.trim()) return;
+  const item = mkPack(name.trim(), bag?bag.trim():"", qn(qty||1));
+  if(scope==="basis") templates.basis.items.push(item);
+  else if(scope==="basisWetter") templates.basis.wetterAddons[w].push(item);
+  else if(scope==="einsatzBase"){ const e=computeVorlagenEinsatz(); if(e) e.packBase.push(item); }
+  else if(scope==="einsatzWetter"){ const e=computeVorlagenEinsatz(); if(e) e.packWetter[w].push(item); }
+  persistTemplates(); render();
+}
+function removePackItem(scope,w,id){
+  if(scope==="basis") templates.basis.items = templates.basis.items.filter(it => it.id!==id);
+  else if(scope==="basisWetter") templates.basis.wetterAddons[w] = templates.basis.wetterAddons[w].filter(it => it.id!==id);
+  else if(scope==="einsatzBase"){ const e=computeVorlagenEinsatz(); if(e) e.packBase = e.packBase.filter(it => it.id!==id); }
+  else if(scope==="einsatzWetter"){ const e=computeVorlagenEinsatz(); if(e) e.packWetter[w] = e.packWetter[w].filter(it => it.id!==id); }
+  persistTemplates(); render();
+}
+function updatePackItemField(scope,w,id,field,value){
+  let list;
+  if(scope==="basis") list = templates.basis.items;
+  else if(scope==="basisWetter") list = templates.basis.wetterAddons[w];
+  else if(scope==="einsatzBase"){ const e=computeVorlagenEinsatz(); if(!e) return; list = e.packBase; }
+  else if(scope==="einsatzWetter"){ const e=computeVorlagenEinsatz(); if(!e) return; list = e.packWetter[w]; }
+  else return;
+  const it = list.find(x => x.id===id); if(!it) return;
+  it[field] = field==="qty" ? qn(value) : value;
+  persistTemplates(); render();
+}
+function addTodoItem(scope,w,text,sub){
+  if(!guardAdd()) return;
+  if(!text || !text.trim()) return;
+  const e = computeVorlagenEinsatz(); if(!e) return;
+  const item = {id:uid("it"), text:text.trim(), sub: sub?sub.trim():""};
+  if(scope==="base") e.todoBase.push(item); else e.todoWetter[w].push(item);
+  persistTemplates(); render();
+}
+function removeTodoItem(scope,w,id){
+  const e = computeVorlagenEinsatz(); if(!e) return;
+  if(scope==="base") e.todoBase = e.todoBase.filter(it => it.id!==id);
+  else e.todoWetter[w] = e.todoWetter[w].filter(it => it.id!==id);
+  persistTemplates(); render();
+}
+function updateTodoItemField(scope,w,id,field,value){
+  const e = computeVorlagenEinsatz(); if(!e) return;
+  const list = scope==="base" ? e.todoBase : e.todoWetter[w];
+  const it = list.find(x => x.id===id); if(!it) return;
+  it[field]=value; persistTemplates(); render();
+}
+function setOverrideQty(itemId,val){
+  const e = computeVorlagenEinsatz(); if(!e) return;
+  const ov = {...(e.baseOverrides[itemId]||{})};
+  if(val==="") delete ov.qty; else ov.qty = qn(val);
+  e.baseOverrides[itemId] = ov; persistTemplates(); render();
+}
+function toggleExcluded(itemId){
+  const e = computeVorlagenEinsatz(); if(!e) return;
+  const ov = {...(e.baseOverrides[itemId]||{})};
+  ov.excluded = !ov.excluded;
+  e.baseOverrides[itemId] = ov; persistTemplates(); render();
+}
+function setWetterQty(itemId,wKey,val){
+  const e = computeVorlagenEinsatz(); if(!e) return;
+  const ov = {...(e.baseOverrides[itemId]||{})};
+  const wq = {...(ov.wetterQty||{})};
+  if(val==="") delete wq[wKey]; else wq[wKey] = qn(val);
+  ov.wetterQty = wq; e.baseOverrides[itemId] = ov; persistTemplates(); render();
+}
+function applySeed(){
+  templates = buildSeedTemplates();
+  vorlagenActiveId = templates.einsaetze[0] ? templates.einsaetze[0].id : null;
+  importConfirm = false; persistTemplates(); render();
+}
+
+/* ---------- rendering ---------- */
+function val(id){ const el = document.getElementById(id); return el ? el.value : ""; }
+
+function buildHeader(){
+  const themeIcon = theme==="light" ? "🌙" : "☀️";
+  if(view==="heute"){
+    return '<div class="header"><div class="title">Tageskit</div><div style="display:flex;gap:8px;">'
+      + '<button class="iconbtn" data-act="toggle-theme">'+themeIcon+'</button>'
+      + '<button class="iconbtn" data-act="reset-day">↺</button>'
+      + '<button class="iconbtn" data-act="goto-vorlagen">⚙️</button>'
+      + '</div></div>';
+  }
+  const title = view==="vorlagen" ? "Vorlagen" : "Packmodus";
+  return '<div class="header"><button class="iconbtn" data-act="goto-heute">←</button>'
+    + '<div class="title">'+title+'</div>'
+    + '<button class="iconbtn" data-act="toggle-theme">'+themeIcon+'</button></div>';
+}
+
+function buildHeute(){
+  const einsatz = computeEinsatz();
+  const packItems = computePackItems();
+  const todoItems = computeTodoItems();
+  const packedCount = packItems.filter(it => day.packedIds.includes(it.id)).length;
+  const doneCount = todoItems.filter(it => day.todoDoneIds.includes(it.id)).length;
+  let html = '<div class="main">';
+
+  html += '<div class="card"><div class="section-title">1. Einsatz</div>';
+  if(templates.einsaetze.length===0) html += '<div class="empty">Noch kein Einsatz angelegt – unter „Vorlagen" hinzufügen.</div>';
+  html += '<div class="grid4">';
+  templates.einsaetze.forEach(e => {
+    html += '<button class="pick-btn'+(day.einsatzId===e.id?' active':'')+'" data-act="select-einsatz" data-id="'+e.id+'">'+esc(e.name||"Ohne Namen")+'</button>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="card"><div class="section-title">2. Wetter</div><div class="grid4">';
+  WEATHER.forEach(w => {
+    html += '<button class="pick-btn'+(day.wetter===w.key?' active':'')+'" data-act="select-wetter" data-w="'+w.key+'"><span class="wchip">'+w.icon+' '+w.label+'</span></button>';
+  });
+  html += '</div></div>';
+
+  if(!einsatz){ html += '<div class="empty">Wähle oben einen Einsatz, um die Liste zu sehen.</div></div>'; return html; }
+
+  html += '<div class="card"><div class="section-title" style="justify-content:space-between;"><span>Packliste ('+packedCount+'/'+packItems.length+')</span></div>';
+  html += '<div class="toggle-line"><span class="eyebrow">Nach Tasche gruppieren</span>'
+    + '<button class="switch'+(grouped?' on':'')+'" data-act="toggle-grouped"><div class="knob"></div></button></div>';
+  if(packItems.length===0) html += '<div class="empty">Keine Items hinterlegt – unter „Vorlagen" ergänzen.</div>';
+
+  if(grouped){
+    bagGroups(packItems).forEach(([bag, items]) => {
+      const allDone = items.every(it => day.packedIds.includes(it.id));
+      html += '<div class="bag-header"><button class="check'+(allDone?' done':'')+'" data-act="toggle-bag-all" data-bag="'+esc(bag)+'">✓</button>'
+        + '<span class="bag-pill">'+esc(bag)+'</span>'
+        + '<span class="eyebrow" style="margin-left:auto;">'+items.filter(it=>day.packedIds.includes(it.id)).length+'/'+items.length+'</span></div>';
+      items.forEach(it => {
+        const done = day.packedIds.includes(it.id);
+        html += '<div class="row"><button class="check'+(done?' done':'')+'" data-act="toggle-packed" data-id="'+it.id+'">✓</button>'
+          + '<div class="itemname'+(done?' done':'')+'">'+esc(it.name)+'</div>'
+          + '<span class="qty-badge">×'+qn(it.qty)+'</span>'
+          + (isExtraPack(it.id) ? '<button class="mvbtn" data-act="remove-extra-pack" data-id="'+it.id+'">🗑️</button>' : '')
+          + '</div>';
+      });
+    });
+  } else {
+    packItems.forEach(it => {
+      const done = day.packedIds.includes(it.id);
+      html += '<div class="row"><button class="check'+(done?' done':'')+'" data-act="toggle-packed" data-id="'+it.id+'">✓</button>'
+        + '<div class="itemname'+(done?' done':'')+'">'+esc(it.name)+'</div>'
+        + '<span class="qty-badge">×'+qn(it.qty)+'</span>'
+        + '<div class="itembag">'+esc(it.bag||"")+'</div>'
+        + (isExtraPack(it.id) ? '<button class="mvbtn" data-act="remove-extra-pack" data-id="'+it.id+'">🗑️</button>' : '')
+        + '</div>';
+    });
+  }
+
+  html += '<div class="addrow"><input class="input" id="add-extraPack-name" placeholder="Extra-Item" style="flex:2;">'
+    + '<input class="input" id="add-extraPack-bag" placeholder="Tasche" style="flex:1;">'
+    + '<input class="input" id="add-extraPack-qty" placeholder="Menge" type="number" style="flex:0 0 58px;">'
+    + '<button class="btn secondary" data-act="add-extra-pack">+</button></div>';
+
+  if(packItems.length>0) html += '<button class="btn block" style="margin-top:12px;" data-act="start-packmodus">☑️ Packmodus starten</button>';
+  html += '</div>';
+
+  html += '<div class="card"><div class="section-title">Aufgaben ('+doneCount+'/'+todoItems.length+')</div>';
+  if(todoItems.length===0) html += '<div class="empty">Keine Aufgaben hinterlegt – unter „Vorlagen" ergänzen.</div>';
+  const subs = subDisplayOrder(todoItems);
+  subs.forEach((sub,si) => {
+    const ids = itemDisplayOrder(todoItems, sub);
+    const subAllDone = ids.length>0 && ids.every(id => day.todoDoneIds.includes(id));
+    html += '<div class="sub-header"><div style="display:flex;align-items:center;gap:8px;">'
+      + '<button class="check'+(subAllDone?' done':'')+'" data-act="toggle-sub-all" data-sub="'+esc(sub)+'">✓</button>'
+      + '<span class="bag-pill">'+esc(sub)+'</span></div>'
+      + '<div class="movebtns"><button class="mvbtn" data-act="move-sub" data-sub="'+esc(sub)+'" data-dir="-1" '+(si===0?'disabled':'')+'>▲</button>'
+      + '<button class="mvbtn" data-act="move-sub" data-sub="'+esc(sub)+'" data-dir="1" '+(si===subs.length-1?'disabled':'')+'>▼</button></div></div>';
+    ids.forEach((id,ii) => {
+      const it = todoItems.find(t => t.id===id); if(!it) return;
+      const done = day.todoDoneIds.includes(id);
+      html += '<div class="row"><button class="check'+(done?' done':'')+'" data-act="toggle-todo" data-id="'+id+'">✓</button>'
+        + '<div class="itemname'+(done?' done':'')+'">'+esc(it.text)+'</div>'
+        + (isExtraTodo(id) ? '<button class="mvbtn" data-act="remove-extra-todo" data-id="'+id+'">🗑️</button>' : '')
+        + '<div class="movebtns"><button class="mvbtn" data-act="move-todo" data-sub="'+esc(sub)+'" data-id="'+id+'" data-dir="-1" '+(ii===0?'disabled':'')+'>▲</button>'
+        + '<button class="mvbtn" data-act="move-todo" data-sub="'+esc(sub)+'" data-id="'+id+'" data-dir="1" '+(ii===ids.length-1?'disabled':'')+'>▼</button></div></div>';
+    });
+  });
+  html += '<div class="addrow"><input class="input" id="add-extraTodo-text" placeholder="Extra-Aufgabe" style="flex:2;">'
+    + '<input class="input" id="add-extraTodo-sub" placeholder="Kategorie" style="flex:1;">'
+    + '<button class="btn secondary" data-act="add-extra-todo">+</button></div>';
+  html += '</div>';
+
+  html += '</div>';
+  return html;
+}
+
+function buildPackmodus(){
+  const flat = packFlatList();
+  let html = '<div class="main">';
+  if(flat.length===0){
+    html += '<div class="empty">Keine Gegenstände offen.</div><button class="btn secondary block" style="margin-top:10px;" data-act="pack-exit">Zurück</button></div>';
+    return html;
+  }
+  if(packIdx>=flat.length){
+    html += '<div class="card stepcard"><div class="stepname">Durchgegangen!</div><div class="eyebrow">Alles gepackt</div></div>'
+      + '<button class="btn block" style="margin-top:14px;" data-act="pack-exit">Fertig</button></div>';
+    return html;
+  }
+  const item = flat[packIdx];
+  const pct = Math.round((packIdx/flat.length)*100);
+  html += '<div class="progress-wrap"><div class="progress-bar" style="width:'+pct+'%;"></div></div>'
+    + '<div class="eyebrow" style="text-align:center;margin-top:8px;">'+(packIdx+1)+' / '+flat.length+'</div>'
+    + '<div class="card stepcard">'
+    + (item.bag ? '<div class="stepbag">'+esc(item.bag)+'</div>' : '')
+    + '<div class="stepname">'+esc(item.name)+'</div>'
+    + '<div class="stepqty">×'+qn(item.qty)+'</div>'
+    + '<button class="bigcheck" data-act="pack-mark" data-id="'+item.id+'">✓</button>'
+    + '<div class="eyebrow">Antippen zum Abhaken</div></div>'
+    + '<div class="stepnav"><button class="circlebtn" data-act="pack-prev" '+(packIdx===0?'disabled':'')+'>‹</button>'
+    + '<button class="btn ghost" data-act="pack-skip">Überspringen ›</button>'
+    + '<button class="circlebtn" data-act="pack-exit">✕</button></div></div>';
+  return html;
+}
+
+function buildPackList(items, scope, w){
+  let html = '';
+  if(items.length===0) html += '<div class="empty">Noch leer.</div>';
+  items.forEach(it => {
+    html += '<div class="row">'
+      + '<input class="input" style="flex:2;" value="'+esc(it.name)+'" placeholder="Gegenstand" data-editpack="1" data-scope="'+scope+'" data-w="'+(w||"")+'" data-id="'+it.id+'" data-field="name">'
+      + '<input class="input" style="flex:1;" value="'+esc(it.bag)+'" placeholder="Tasche" data-editpack="1" data-scope="'+scope+'" data-w="'+(w||"")+'" data-id="'+it.id+'" data-field="bag">'
+      + '<input class="input" type="number" style="flex:0 0 58px;" value="'+it.qty+'" placeholder="Menge" data-editpack="1" data-scope="'+scope+'" data-w="'+(w||"")+'" data-id="'+it.id+'" data-field="qty">'
+      + '<button class="mvbtn" data-act="remove-pack-item" data-scope="'+scope+'" data-w="'+(w||"")+'" data-id="'+it.id+'">🗑️</button></div>';
+  });
+  const prefix = w ? ('add-'+scope+'-'+w) : ('add-'+scope);
+  html += '<div class="addrow"><input class="input" id="'+prefix+'-name" placeholder="Gegenstand" style="flex:2;">'
+    + '<input class="input" id="'+prefix+'-bag" placeholder="Tasche" style="flex:1;">'
+    + '<input class="input" id="'+prefix+'-qty" type="number" placeholder="Menge" style="flex:0 0 58px;">'
+    + '<button class="btn secondary" data-act="add-pack-item" data-scope="'+scope+'" data-w="'+(w||"")+'">+</button></div>';
+  return html;
+}
+function buildTodoList(items, scope, w){
+  let html = '';
+  if(items.length===0) html += '<div class="empty">Noch leer.</div>';
+  items.forEach(it => {
+    html += '<div class="row">'
+      + '<input class="input" style="flex:2;" value="'+esc(it.text)+'" placeholder="Aufgabe" data-edittodo="1" data-scope="'+scope+'" data-w="'+(w||"")+'" data-id="'+it.id+'" data-field="text">'
+      + '<input class="input" style="flex:1;" value="'+esc(it.sub)+'" placeholder="Kategorie" data-edittodo="1" data-scope="'+scope+'" data-w="'+(w||"")+'" data-id="'+it.id+'" data-field="sub">'
+      + '<button class="mvbtn" data-act="remove-todo-item" data-scope="'+scope+'" data-w="'+(w||"")+'" data-id="'+it.id+'">🗑️</button></div>';
+  });
+  const prefix = w ? ('add-todoWetter-'+w) : 'add-todoBase';
+  html += '<div class="addrow"><input class="input" id="'+prefix+'-text" placeholder="Aufgabe" style="flex:2;">'
+    + '<input class="input" id="'+prefix+'-sub" placeholder="Kategorie" style="flex:1;">'
+    + '<button class="btn secondary" data-act="add-todo-item" data-scope="'+scope+'" data-w="'+(w||"")+'">+</button></div>';
+  return html;
+}
+function buildOverrideRow(item, showWetterGrid){
+  const ov = getOverride(item.id);
+  const effective = (ov.qty!=null && ov.qty!=="") ? ov.qty : item.qty;
+  let html = '<details class="acc"><summary><span>'+esc(item.name)+'</span><span class="eyebrow">'
+    + (ov.excluded ? "ausgeschlossen" : "→ "+effective+"x") + '</span></summary><div class="acc-body">'
+    + '<div class="ov-row"><span class="eyebrow" style="min-width:60px;">Menge</span>'
+    + '<input class="input" type="number" style="width:64px;" placeholder="'+item.qty+'" value="'+(ov.qty??"")+'" data-editoverrideqty="1" data-id="'+item.id+'">'
+    + '<button class="btn small'+(ov.excluded?'':' secondary')+'" style="margin-left:auto;" data-act="toggle-excluded" data-id="'+item.id+'">'+(ov.excluded?'Ausgeschlossen':'Dabei')+'</button></div>';
+  if(showWetterGrid){
+    html += '<div class="eyebrow">Bei Wetter abweichend</div><div class="wgrid">';
+    WEATHER.forEach(w => {
+      const wv = (ov.wetterQty && ov.wetterQty[w.key]!=null) ? ov.wetterQty[w.key] : "";
+      html += '<div class="wcell">'+w.icon+'<input class="input" type="number" placeholder="'+effective+'" value="'+wv+'" data-editoverridewetterqty="1" data-id="'+item.id+'" data-w="'+w.key+'"></div>';
+    });
+    html += '</div>';
+  }
+  html += '</div></details>';
+  return html;
+}
+function buildBasislisteView(){
+  let html = '<div class="card"><div class="section-title">Grundstock <span class="eyebrow">– immer dabei</span></div>'
+    + buildPackList(templates.basis.items, "basis", null) + '</div>';
+  html += '<div class="eyebrow" style="margin:6px 0 8px;">Wetterabhängige Zusätze zur Basisliste</div>';
+  WEATHER.forEach(w => {
+    html += '<details class="acc"><summary>'+w.icon+' Zusatz bei '+w.label+'</summary><div class="acc-body">'
+      + buildPackList(templates.basis.wetterAddons[w.key], "basisWetter", w.key) + '</div></details>';
+  });
+  return html;
+}
+function buildEinsatzView(){
+  let html = '<div class="einsatz-tabs">';
+  templates.einsaetze.forEach(e => {
+    html += '<button class="einsatz-tab'+(e.id===vorlagenActiveId?' active':'')+'" data-act="select-vorlagen-einsatz" data-id="'+e.id+'">'+esc(e.name||"Ohne Namen")+'</button>';
+  });
+  html += '<button class="einsatz-tab addtab" data-act="add-einsatz">+</button></div>';
+
+  const einsatz = templates.einsaetze.find(e => e.id===vorlagenActiveId) || null;
+  if(!einsatz){ html += '<div class="empty">Kein Einsatz vorhanden – oben „+" zum Anlegen.</div>'; return html; }
+
+  html += '<div class="name-row"><input class="name-input" value="'+esc(einsatz.name)+'" placeholder="Name des Einsatzes" data-editeinsatzname="1" data-id="'+einsatz.id+'">';
+  if(!confirmDeleteEinsatz) html += '<button class="btn ghost small" data-act="delete-einsatz-request">🗑️</button>';
+  else html += '<button class="btn danger small" data-act="delete-einsatz-confirm">Löschen?</button><button class="btn secondary small" data-act="delete-einsatz-cancel">Abbr.</button>';
+  html += '</div>';
+
+  if(templates.basis.items.length>0){
+    html += '<div class="eyebrow" style="margin-bottom:8px;">Basisliste anpassen – Grundstock</div>';
+    templates.basis.items.forEach(item => { html += buildOverrideRow(item, true); });
+  }
+  WEATHER.forEach(w => {
+    const addons = templates.basis.wetterAddons[w.key];
+    if(addons.length>0){
+      html += '<div class="eyebrow" style="margin:14px 0 8px;">Basisliste anpassen – Zusatz bei '+w.label+'</div>';
+      addons.forEach(item => { html += buildOverrideRow(item, false); });
+    }
+  });
+
+  html += '<div class="eyebrow" style="margin:18px 0 8px;">Packliste – nur dieser Einsatz</div>'
+    + '<details class="acc" open><summary>Basis (immer dabei)</summary><div class="acc-body">'+buildPackList(einsatz.packBase,"einsatzBase",null)+'</div></details>';
+  WEATHER.forEach(w => {
+    html += '<details class="acc"><summary>'+w.icon+' Zusatz bei '+w.label+'</summary><div class="acc-body">'+buildPackList(einsatz.packWetter[w.key],"einsatzWetter",w.key)+'</div></details>';
+  });
+
+  html += '<div class="eyebrow" style="margin:18px 0 8px;">Aufgaben</div>'
+    + '<details class="acc" open><summary>Basis (immer dabei)</summary><div class="acc-body">'+buildTodoList(einsatz.todoBase,"base",null)+'</div></details>';
+  WEATHER.forEach(w => {
+    html += '<details class="acc"><summary>'+w.icon+' Zusatz bei '+w.label+'</summary><div class="acc-body">'+buildTodoList(einsatz.todoWetter[w.key],"wetter",w.key)+'</div></details>';
+  });
+  return html;
+}
+function buildVorlagen(){
+  let html = '<div class="main"><div class="card"><div class="section-title">Vorausgefüllte Vorlage</div>'
+    + '<div class="empty" style="margin-bottom:8px;">Lädt „Allgemein" als Basisliste sowie Turm / HW / Boot / IRB als Einsätze – ersetzt alle aktuellen Vorlagen.</div>';
+  if(!importConfirm) html += '<button class="btn secondary block" data-act="import-seed-request">Vorlage laden</button>';
+  else html += '<div style="display:flex;gap:8px;"><button class="btn danger block" data-act="import-seed-confirm">Wirklich überschreiben</button><button class="btn ghost block" data-act="import-seed-cancel">Abbrechen</button></div>';
+  html += '</div>';
+
+  html += '<div class="seg-tabs"><button class="seg-tab'+(vorlagenTab==="einsaetze"?' active':'')+'" data-act="vorlagen-tab" data-tab="einsaetze">Einsätze</button>'
+    + '<button class="seg-tab'+(vorlagenTab==="basisliste"?' active':'')+'" data-act="vorlagen-tab" data-tab="basisliste">Basisliste</button></div>';
+
+  html += vorlagenTab==="basisliste" ? buildBasislisteView() : buildEinsatzView();
+  html += '<button class="btn secondary block" style="margin-top:10px;" data-act="vorlagen-back">Fertig</button></div>';
+  return html;
+}
+
+function render(){
+  const root = document.getElementById("root");
+  let body;
+  if(view==="vorlagen") body = buildVorlagen();
+  else if(view==="pack") body = buildPackmodus();
+  else body = buildHeute();
+  root.innerHTML = '<div class="app'+(theme==="light"?' light':'')+'">' + buildHeader() + body + '</div>';
+}
+
+/* ---------- event delegation (attached once) ---------- */
+document.getElementById("root").addEventListener("click", function(e){
+  const btn = e.target.closest("[data-act]");
+  if(!btn) return;
+  const act = btn.dataset.act;
+  const id = btn.dataset.id, w = btn.dataset.w || null, scope = btn.dataset.scope, sub = btn.dataset.sub, bag = btn.dataset.bag;
+  switch(act){
+    case "toggle-theme": toggleTheme(); break;
+    case "reset-day": resetDay(); break;
+    case "goto-vorlagen": view="vorlagen"; if(!vorlagenActiveId) vorlagenActiveId = templates.einsaetze[0] ? templates.einsaetze[0].id : null; render(); break;
+    case "goto-heute": view="heute"; render(); break;
+    case "select-einsatz": selectEinsatz(id); break;
+    case "select-wetter": selectWetter(w); break;
+    case "toggle-grouped": grouped=!grouped; render(); break;
+    case "toggle-packed": togglePacked(id); break;
+    case "toggle-bag-all": { const grp = bagGroups(computePackItems()).find(([b]) => b===bag); if(grp) toggleBagAll(grp[1]); break; }
+    case "remove-extra-pack": removeExtraPack(id); break;
+    case "add-extra-pack": addExtraPack(val("add-extraPack-name"), val("add-extraPack-bag"), val("add-extraPack-qty")); break;
+    case "start-packmodus": startPackmodus(); break;
+    case "pack-mark": packMark(id); break;
+    case "pack-skip": packIdx++; render(); break;
+    case "pack-prev": packIdx=Math.max(0,packIdx-1); render(); break;
+    case "pack-exit": view="heute"; render(); break;
+    case "toggle-todo": toggleTodo(id); break;
+    case "toggle-sub-all": toggleSubAll(sub); break;
+    case "move-sub": moveSub(sub, parseInt(btn.dataset.dir,10)); break;
+    case "move-todo": moveTodo(sub, id, parseInt(btn.dataset.dir,10)); break;
+    case "remove-extra-todo": removeExtraTodo(id); break;
+    case "add-extra-todo": addExtraTodo(val("add-extraTodo-text"), val("add-extraTodo-sub")); break;
+    case "vorlagen-tab": vorlagenTab=btn.dataset.tab; render(); break;
+    case "select-vorlagen-einsatz": vorlagenActiveId=id; confirmDeleteEinsatz=false; render(); break;
+    case "add-einsatz": addEinsatz(); break;
+    case "delete-einsatz-request": confirmDeleteEinsatz=true; render(); break;
+    case "delete-einsatz-cancel": confirmDeleteEinsatz=false; render(); break;
+    case "delete-einsatz-confirm": removeEinsatzConfirmed(); break;
+    case "toggle-excluded": toggleExcluded(id); break;
+    case "add-pack-item": { const prefix = w ? ("add-"+scope+"-"+w) : ("add-"+scope); addPackItem(scope, w, val(prefix+"-name"), val(prefix+"-bag"), val(prefix+"-qty")); break; }
+    case "remove-pack-item": removePackItem(scope, w, id); break;
+    case "add-todo-item": { const prefix = w ? ("add-todoWetter-"+w) : "add-todoBase"; addTodoItem(scope, w, val(prefix+"-text"), val(prefix+"-sub")); break; }
+    case "remove-todo-item": removeTodoItem(scope, w, id); break;
+    case "import-seed-request": importConfirm=true; render(); break;
+    case "import-seed-cancel": importConfirm=false; render(); break;
+    case "import-seed-confirm": applySeed(); break;
+    case "vorlagen-back": view="heute"; render(); break;
+  }
+});
+document.getElementById("root").addEventListener("change", function(e){
+  const t = e.target;
+  if(t.matches("[data-editpack]")) updatePackItemField(t.dataset.scope, t.dataset.w||null, t.dataset.id, t.dataset.field, t.value);
+  else if(t.matches("[data-edittodo]")) updateTodoItemField(t.dataset.scope, t.dataset.w||null, t.dataset.id, t.dataset.field, t.value);
+  else if(t.matches("[data-editeinsatzname]")) updateEinsatzField(t.dataset.id, "name", t.value);
+  else if(t.matches("[data-editoverrideqty]")) setOverrideQty(t.dataset.id, t.value);
+  else if(t.matches("[data-editoverridewetterqty]")) setWetterQty(t.dataset.id, t.dataset.w, t.value);
+});
+
+render();
+</script>
+</body>
+</html>
