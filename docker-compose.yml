@@ -1,8 +1,7 @@
 services:
   tageskit:
-    image: nginx:alpine
-    volumes:
-      - ./:/usr/share/nginx/html:ro
+    build: .
+    pull_policy: build
     ports:
       - "4278:80"
     restart: unless-stopped
