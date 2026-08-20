@@ -2,7 +2,7 @@ services:
   tageskit:
     image: nginx:alpine
     volumes:
-      - ./tageskit.html:/usr/share/nginx/html/index.html:ro
+      - ./:/usr/share/nginx/html:ro
     ports:
       - "4278:80"
     restart: unless-stopped
